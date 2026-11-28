@@ -92,6 +92,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isCurrencyMenuOpen, setIsCurrencyMenuOpen] = useState(false);
   const [quickSearchInput, setQuickSearchInput] = useState('');
   const [showLiveSearchPopup, setShowLiveSearchPopup] = useState(false);
 
@@ -143,25 +144,37 @@ export const Header: React.FC<HeaderProps> = ({
 
         <div className="hidden lg:flex items-center gap-3 text-[11px]">
           {/* Currency Switcher */}
-          <div className="relative group">
-            <button className="flex items-center gap-1 hover:text-black transition-colors cursor-pointer text-stone-800 font-semibold bg-white/80 px-2 py-0.5 rounded border border-[#D4AF37]/50 shadow-sm">
+          <div className="relative">
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={isCurrencyMenuOpen}
+              onClick={() => setIsCurrencyMenuOpen((open) => !open)}
+              className="flex items-center gap-1 hover:text-black transition-colors cursor-pointer text-stone-800 font-semibold bg-white/80 px-2 py-0.5 rounded border border-[#D4AF37]/50 shadow-sm"
+            >
               <DollarSign className="w-3 h-3 text-[#B8860B]" />
               <span>{activeCurrency} ({CURRENCIES[activeCurrency]?.symbol})</span>
               <ChevronDown className="w-3 h-3 text-stone-500" />
             </button>
-            <div className="absolute right-0 top-full mt-1 bg-white border border-[#D4AF37]/40 rounded shadow-2xl hidden group-hover:block p-1 w-32 text-center text-stone-800 z-50">
-              {(Object.keys(CURRENCIES) as Currency[]).map((curr) => (
-                <button
-                  key={curr}
-                  onClick={() => handleCurrencyChange(curr)}
-                  className={`w-full text-left px-2 py-1 hover:bg-[#D4AF37]/20 rounded text-xs transition-colors ${
-                    activeCurrency === curr ? 'text-[#B8860B] font-bold bg-[#FAF4EC]' : 'text-stone-700'
-                  }`}
-                >
-                  {curr} ({CURRENCIES[curr].symbol})
-                </button>
-              ))}
-            </div>
+            {isCurrencyMenuOpen && (
+              <div className="absolute right-0 top-full mt-1 bg-white border border-[#D4AF37]/40 rounded shadow-2xl p-1 w-36 text-center text-stone-800 z-[100]">
+                {(Object.keys(CURRENCIES) as Currency[]).map((curr) => (
+                  <button
+                    type="button"
+                    key={curr}
+                    onClick={() => {
+                      handleCurrencyChange(curr);
+                      setIsCurrencyMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-2 py-2 hover:bg-[#D4AF37]/20 rounded text-xs transition-colors cursor-pointer ${
+                      activeCurrency === curr ? 'text-[#B8860B] font-bold bg-[#FAF4EC]' : 'text-stone-700'
+                    }`}
+                  >
+                    {curr} ({CURRENCIES[curr].symbol})
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Ambient Music Player */}
